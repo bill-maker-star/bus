@@ -1,0 +1,152 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">Bus<span>Portal</span></div>
+        <div class="menu-toggle" id="mobile-menu">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="#" class="nav-links" onclick="showSection('bus-section')">BUS INFORMATION</a></li>
+            <li><a href="#" class="nav-links" onclick="showSection('dest-section')">DESTINATION</a></li>
+            <li><a href="#" class="nav-links" onclick="showSection('dynamic-section')">DYNAMIC DETAILS</a></li>
+            <li><a href="#" class="nav-links" onclick="showSection('qr-verify-section')">QR VERIFIER</a></li>
+        </ul>
+    </nav>
+
+    <div class="main-container">
+        <!-- BUS INFO SECTION -->
+        <div id="bus-section" class="content-section">
+            <div class="form-wrapper">
+                <h2>Bus Information</h2>
+                <input type="text" id="busName" class="bus-field" placeholder="BUS NAME">
+                <input type="text" id="busNumber" class="bus-field" placeholder="BUS NUMBER">
+                <input type="text" id="driverName" class="bus-field" placeholder="DRIVER NAME">
+                <input type="text" id="conductorName" class="bus-field" placeholder="CONDUCTOR NAME">
+                <input type="password" id="busPassword" class="bus-field" placeholder="PASSWORD">
+                <div class="button-group">
+                    <button type="button" id="saveBusBtn" class="action-btn">SAVE</button>
+                    <button type="button" id="editBusBtn" class="edit-btn" style="display:none;">EDIT</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DESTINATION SECTION -->
+        <div id="dest-section" class="content-section" style="display: none;">
+            <div class="form-wrapper">
+                <h2>Destination Details</h2>
+                <div id="destination-list">
+                    <div class="dest-row">
+                        <input type="text" class="dest-field from-loc" placeholder="FROM">
+                        <input type="text" class="dest-field to-loc" placeholder="TO">
+                        <input type="number" class="dest-field prize-val" placeholder="FARE">
+                        <button type="button" class="delete-btn" onclick="this.parentElement.remove()">✖</button>
+                    </div>
+                </div>
+                <button type="button" id="addDestBtn" class="add-btn">+ ADD MORE</button>
+                <div class="button-group" style="margin-top: 10px;">
+                    <button type="button" id="saveDestBtn" class="action-btn">SAVE DESTINATIONS</button>
+                    <button type="button" id="editDestBtn" class="edit-btn" style="display:none;">EDIT DESTINATIONS</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DYNAMIC DETAILS SECTION -->
+        <div id="dynamic-section" class="content-section" style="display: none;">
+            <div class="form-wrapper">
+                <h2>Dynamic Details</h2>
+                <input type="text" id="busId" placeholder="BUS ID" disabled>
+                <input type="text" id="currentDate" placeholder="DD/MM/YYYY" disabled>
+                <input type="text" id="passengerName" placeholder="PASSENGER NAME">
+                <input type="text" id="seatNo" placeholder="SEAT NO">
+
+                <div class="dest-row">
+                    <select id="typeSelect" onchange="updateCalculations()">
+                        <option value="solo">Solo</option>
+                        <option value="duo">Duo</option>
+                        <option value="triple">Triple</option>
+                        <option value="bulk">Bulk</option>
+                    </select>
+                    <select id="destSelect" onchange="updateCalculations()">
+                        <option value="">Select Destination</option>
+                    </select>
+                </div>
+                <div class="dest-row">
+                    <input type="number" id="passengerCount" placeholder="Passenger No" readonly>
+                    <input type="text" id="totalPrice" placeholder="Total Prize" readonly>
+                </div>
+                <select id="paymentMode">
+                    <option>Cash</option>
+                    <option>Online</option>
+                </select>
+                <button type="button" class="action-btn next-btn" onclick="openTicketPreview()">NEXT →</button>
+            </div>
+        </div>
+
+        <!-- QR VERIFIER SECTION -->
+        <div id="qr-verify-section" class="content-section" style="display: none;">
+            <div class="form-wrapper">
+                <h2>QR Verifier</h2>
+                <input type="password" id="verifyPassword" placeholder="ENTER BUS PASSWORD">
+                <button type="button" id="startQrCameraBtn" class="action-btn" style="margin-top:8px;">START CAMERA</button>
+                <div id="qrScanStatus" class="qr-scan-status">Camera not started.</div>
+                <video id="qrVideo" class="qr-video" autoplay playsinline muted></video>
+                <canvas id="qrCanvas" style="display:none;"></canvas>
+                <div class="qr-output-title">SCANNED DATA</div>
+                <pre id="qrDecodedData" class="qr-decoded-data">Scan a QR code to see details here.</pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAYMENT SESSION MODAL -->
+    <div id="paymentSessionModal" class="payment-modal" style="display:none;">
+        <div class="payment-card">
+            <h3 id="paymentSessionTitle">Payment Session</h3>
+            <div id="paymentSessionContent">
+                <div id="paymentQrWrap" class="payment-qr-wrap">
+                    <img id="paymentUpiQr" alt="UPI QR" width="220" height="220">
+                </div>
+                <label class="payment-check-label">
+                    <input type="checkbox" id="paymentConfirmCheckbox">
+                    <span id="paymentConfirmText">I confirm that I received payment in my bank account.</span>
+                </label>
+                <button type="button" id="paymentConfirmBtn" class="action-btn">CONFIRM</button>
+            </div>
+            <div id="paymentCountdownWrap" class="payment-countdown-wrap" style="display:none;">
+                <div class="payment-green-circle">
+                    <span id="paymentCountdownValue">3</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TICKET PREVIEW MODAL -->
+    <div id="ticketModal" class="ticket-modal" style="display:none;">
+        <div class="ticket-modal-panel">
+            <div class="ticket-modal-header">
+                <span class="ticket-modal-title">Ticket Preview</span>
+                <div class="ticket-modal-actions">
+                    <button onclick="printTicket()" class="ticket-btn ticket-btn-print">PRINT</button>
+                    <button onclick="closeTicketPreview()" class="ticket-btn ticket-btn-close">CLOSE</button>
+                </div>
+            </div>
+            <div id="ticketContainer"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
